@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 
-@custom-variant short (@media (max-height: 500px) and (orientation: landscape));
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape) and (min-width: 560px));
+@custom-variant wide (@media (orientation: landscape) and (min-width: 560px));
+@custom-variant not-wide (@media not ((orientation: landscape) and (min-width: 560px)));
 @custom-variant small (@media (max-height: 640px));
 
 /* Layout: um universo índigo contínuo, com a logo como sol e as peças em vitrines 3D vivas. */
@@ -22,7 +24,9 @@
   html { background: var(--color-ink); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body { font-family: var(--font-body); color: #fff; background: var(--color-ink); overflow-x: clip; -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.035em; line-height: 1.02; font-weight: 800; }
-  section[id] { scroll-margin-top: 5rem; }
+  #noite { scroll-margin-top: 1.25rem; }
+  @media (min-width: 1024px) { .menu { display: none; } }
+  @media (min-width: 768px) { #noite { scroll-margin-top: 0; } }
   button { cursor: pointer; }
   :focus-visible { outline: 3px solid var(--color-agua); outline-offset: 3px; }
   ::selection { background: var(--color-rosa); color: #fff; }
@@ -76,6 +80,14 @@
 @keyframes rise { from { bottom: 0; } to { bottom: 100%; } }
 
 .drift { animation: drift 2.2s ease-in-out infinite; }
+/* Menu do celular: abre em círculo a partir do botão. */
+.menu-open { overflow: hidden; }
+.menu { position: fixed; inset: 0; z-index: 49; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(160deg, #07072a, #2c1285 70%, #5c1173); visibility: hidden; clip-path: circle(0 at calc(100% - 44px) 32px); transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.5s; }
+.menu.open { visibility: visible; clip-path: circle(150% at calc(100% - 44px) 32px); transition-delay: 0s; }
+.menu li { opacity: 0; transform: translateX(40px); transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.menu.open li { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .menu, .menu li { transition: none; } }
+
 @keyframes drift { 50% { transform: translateY(6px); } }
 
 @media (prefers-reduced-motion: reduce) {

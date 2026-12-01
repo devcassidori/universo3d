@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type PanInfo } from 'motion/react'
-import { ArrowDown, Check, Copy, Menu, Rotate3d, X } from 'lucide-react'
+import { motion, useMotionValueEvent, useScroll, useTransform, type PanInfo } from 'motion/react'
+import { ArrowDown, Check, Copy, Rotate3d } from 'lucide-react'
+import { Header, Insta } from '@/components/header'
 import { CursorFilament, Loader, Printed, Rise, Stage3D, Swatches } from '@/components/bits'
 import { VelocityScroll } from '@/components/ui/scroll-based-velocity'
 import { TiltCard } from '@/components/ui/tilt-card'
@@ -8,88 +9,15 @@ import { badgeStage, heroStage, nightStage, printStage, productStage, tagStage, 
 import { FILAMENTS, INSTAGRAM_DM, INSTAGRAM_URL, INSTAGRAM_USER, PRODUCTS } from '@/lib/shop'
 import { cn, reducedMotion } from '@/lib/utils'
 
-const NAV = [
-  ['Impressão', '#impressao'],
-  ['Criações', '#criacoes'],
-  ['Brilha no escuro', '#noite'],
-  ['Seu chaveiro', '#chaveiro'],
-  ['Como encomendar', '#encomendar'],
-]
-
-function Insta({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={cn('size-5 shrink-0', className)} aria-hidden>
-      <rect x="3" y="3" width="18" height="18" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r=".6" fill="currentColor" />
-    </svg>
-  )
-}
-
-function Header() {
-  const [open, setOpen] = useState(false)
-  const [solid, setSolid] = useState(false)
-  const { scrollY, scrollYProgress } = useScroll()
-  useMotionValueEvent(scrollY, 'change', (y) => setSolid(y > 40))
-  useEffect(() => {
-    if (!open) return
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    addEventListener('keydown', esc)
-    return () => removeEventListener('keydown', esc)
-  }, [open])
-  return (
-    <header className={cn('fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-colors duration-300', (solid || open) && 'bg-deep/90 backdrop-blur-md')}>
-      <div className="gutter mx-auto flex h-18 max-w-[1500px] items-center justify-between gap-4">
-        <a href="#topo" aria-label="Universo da Imaginação 3D, início" onClick={() => setOpen(false)}>
-          <img src="./img/logo-256.webp" alt="" width={56} height={56} className="size-14 transition-transform duration-500 hover:rotate-[20deg]" />
-        </a>
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Principal">
-          {NAV.map(([t, h]) => (
-            <a key={h} href={h} className="group relative py-2 font-semibold text-white/85 hover:text-white">
-              {t}
-              <span className="absolute inset-x-0 bottom-0.5 h-[3px] origin-left scale-x-0 rounded bg-laranja transition-transform duration-300 group-hover:scale-x-100" />
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <a href={INSTAGRAM_DM} target="_blank" rel="noreferrer" className="btn btn-ghost hidden !min-h-11 !px-4 !py-2 text-sm sm:inline-flex">
-            <Insta /> Encomendar
-          </a>
-          <button className="grid size-12 place-items-center rounded-xl lg:hidden" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Fechar menu' : 'Abrir menu'} onClick={() => setOpen(!open)}>
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav id="menu" aria-label="Menu" initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden lg:hidden">
-            <div className="gutter flex max-h-[80svh] flex-col overflow-y-auto pb-6">
-              {NAV.map(([t, h]) => (
-                <a key={h} href={h} onClick={() => setOpen(false)} className="border-b border-white/10 py-4 font-display text-xl font-bold">
-                  {t}
-                </a>
-              ))}
-              <a href={INSTAGRAM_DM} target="_blank" rel="noreferrer" className="btn btn-main mt-6">
-                <Insta /> Encomendar no Instagram
-              </a>
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-      <motion.div className="h-[3px] origin-left bg-gradient-to-r from-teal via-violeta to-laranja" style={{ scaleX: scrollYProgress }} />
-    </header>
-  )
-}
-
 function Hero({ ready }: { ready: boolean }) {
   return (
-    <section id="topo" className="relative isolate min-h-[100svh] overflow-hidden bg-[radial-gradient(70%_60%_at_74%_45%,#33139a_0%,#170f63_45%,transparent_75%),radial-gradient(50%_40%_at_10%_95%,#5c1173_0%,transparent_70%)]">
+    <section id="topo" className="relative isolate min-h-[max(100svh,34rem)] wide:min-h-[100svh] overflow-hidden bg-[radial-gradient(70%_60%_at_74%_45%,#33139a_0%,#170f63_45%,transparent_75%),radial-gradient(50%_40%_at_10%_95%,#5c1173_0%,transparent_70%)]">
       <Stage3D make={heroStage} className="!absolute inset-0 -z-10" label="Logo Universo da Imaginação 3D cercada por carretéis de filamento, engrenagem, cubo e cristais em 3D" />
       <img src="./img/logo.webp" alt="" className="fallback absolute right-[6%] top-[18%] -z-10 w-[min(40vw,460px)] max-md:right-1/2 max-md:w-64 max-md:translate-x-1/2" />
-      <div className="gutter pointer-events-none mx-auto flex min-h-[100svh] max-w-[1500px] flex-col justify-end pb-10 pt-[53svh] landscape:justify-center landscape:pb-16 landscape:pt-24 short:!pb-4 short:!pt-18 small:portrait:pb-6">
-        <div className="max-w-2xl landscape:max-w-[50%]">
-          <Printed as="h1" ready={ready} className="text-[clamp(2.5rem,min(6.1vw,11.5svh),6rem)] portrait:max-md:text-[clamp(2.2rem,10.4vw,4rem)] short:!text-[2rem] small:portrait:!text-[1.8rem]" lines={['Dando vida', 'à sua', 'imaginação', <span className="text-agua">em 3D.</span>]} />
-          <p className="lead mt-5 landscape:mt-[min(1.75rem,3svh)] small:mt-2 small:text-base small:leading-snug">Peças criativas e personalizadas, com impressões cheias de detalhes. Encomendas abertas.</p>
+      <div className="gutter pointer-events-none mx-auto flex min-h-[max(100svh,34rem)] max-w-[1500px] flex-col justify-end pb-10 pt-[max(53svh,18rem)] wide:min-h-[100svh] wide:justify-center wide:pb-16 wide:pt-24 short:!pb-4 short:!pt-18 small:portrait:pb-6">
+        <div className="max-w-2xl wide:max-w-[50%]">
+          <Printed as="h1" ready={ready} className="text-[clamp(2.5rem,min(6.1vw,11.5svh),6rem)] max-md:not-wide:text-[clamp(2.2rem,10.4vw,4rem)] short:!text-[2rem] small:portrait:!text-[1.8rem]" lines={['Dando vida', 'à sua', 'imaginação', <span className="text-agua">em 3D.</span>]} />
+          <p className="lead mt-5 wide:mt-[min(1.75rem,3svh)] small:mt-2 small:text-base small:leading-snug">Peças criativas e personalizadas, com impressões cheias de detalhes. Encomendas abertas.</p>
           <div className="pointer-events-auto mt-6 flex flex-wrap gap-x-4 gap-y-5 small:mt-4">
             <a href={INSTAGRAM_DM} target="_blank" rel="noreferrer" className="btn btn-main max-sm:w-full">
               <Insta /> Encomendar no Instagram
@@ -128,15 +56,15 @@ function PrintSection() {
   return (
     <section id="impressao" ref={ref} className="relative h-[300svh] !scroll-mt-0 bg-gradient-to-b from-ink via-[#160f5a] to-ink">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <div className="gutter mx-auto grid h-full max-w-[1500px] grid-rows-[auto_minmax(0,1fr)_auto] gap-x-8 pb-5 pt-22 landscape:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] landscape:grid-rows-[1fr_auto_auto_1fr] landscape:pb-0 landscape:pt-18">
-          <div className="landscape:col-start-1 landscape:row-start-2">
-            <Printed className="h2 landscape:!text-[clamp(1.7rem,min(4.6vw,9svh),4.25rem)] short:!text-[1.5rem]" lines={['Role a página', 'e imprima.']} />
+        <div className="gutter mx-auto grid h-full max-w-[1500px] grid-rows-[auto_minmax(0,1fr)_auto] gap-x-8 pb-5 pt-22 wide:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] wide:grid-rows-[1fr_auto_auto_1fr] wide:pb-0 wide:pt-18">
+          <div className="wide:col-start-1 wide:row-start-2">
+            <Printed className="h2 wide:!text-[clamp(1.7rem,min(4.6vw,9svh),4.25rem)] short:!text-[1.5rem]" lines={['Role a página', 'e imprima.']} />
             <p className="lead mt-4 max-md:hidden short:hidden">Cada peça nasce assim, uma camada em cima da outra. Escolha o modelo e o filamento e veja sair da mesa.</p>
           </div>
-          <div className="relative min-h-0 landscape:col-start-2 landscape:row-span-4 landscape:row-start-1">
+          <div className="relative min-h-0 wide:col-start-2 wide:row-span-4 wide:row-start-1">
             <Stage3D make={() => printStage(ctl.current)} className="h-full w-full" label="Impressora 3D imprimindo a peça escolhida camada por camada" />
           </div>
-          <div className="flex flex-col gap-4 landscape:col-start-1 landscape:row-start-3 landscape:mt-6 landscape:gap-6 small:gap-3 short:!mt-3 short:!gap-3">
+          <div className="flex flex-col gap-4 wide:col-start-1 wide:row-start-3 wide:mt-6 wide:gap-6 small:gap-3 short:!mt-3 short:!gap-3">
             <div className="flex items-baseline gap-3 font-display tabular-nums" aria-hidden>
               <span className="text-[clamp(2rem,min(4.4vw,9svh),4rem)] font-extrabold leading-none text-laranja">{String(layer).padStart(3, '0')}</span>
               <span className="font-semibold text-mist">
@@ -333,8 +261,8 @@ function Steps() {
         </div>
         <ol className="grid gap-10 lg:grid-cols-4 lg:gap-8">
           {STEPS.map(([t, d, c], i) => (
-            <li key={t} className="relative pl-16 lg:pl-0">
-              <Rise delay={i * 0.12}>
+            <li key={t}>
+              <Rise delay={i * 0.12} className="relative pl-16 lg:pl-0">
                 <span className="absolute left-0 top-0 grid size-10 place-items-center rounded-full font-display text-lg font-extrabold text-ink lg:static lg:mb-5 lg:size-14 lg:text-2xl" style={{ background: c }}>
                   {i + 1}
                 </span>

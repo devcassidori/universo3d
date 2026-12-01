@@ -141,7 +141,7 @@ export function heroStage(): Stage {
     scene,
     camera,
     resize(w, h) {
-      const wide = w / h > 1.05
+      const wide = matchMedia('(orientation: landscape) and (min-width: 560px)').matches
       const halfH = Math.tan(19 * (Math.PI / 180)) * 11
       const halfW = halfH * (w / h)
       root.scale.setScalar(wide ? Math.min(1.05, (halfW * 0.47) / 3.1, halfH / 3) : Math.min(1, halfW / 2.75, (halfH * 0.5) / 2.6))
